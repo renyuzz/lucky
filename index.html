@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>智慧幸運大轉盤 - 專業極致版</title>
+  <title>Lucky</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -26,7 +26,7 @@
     }
   </script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght=300;400;500;700;900&display=swap');
     body {
       font-family: 'Noto Sans TC', sans-serif;
       background-color: #0B0F19;
@@ -68,7 +68,7 @@
       </div>
       
       <h1 id="secret-title" class="text-xl md:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-300 to-emerald-400 cursor-pointer select-none active:scale-95 transition-transform duration-100" title="點擊微調系統">
-        幸運大轉盤
+        Lucky
       </h1>
 
       <div class="flex items-center space-x-2">
@@ -163,45 +163,84 @@
       </div>
 
       <!-- 候選清單管理 -->
-      <div class="glass-panel rounded-2xl p-5 shadow-lg flex-grow flex flex-col min-h-[300px]">
+      <div class="glass-panel rounded-2xl p-5 shadow-lg flex-grow flex flex-col min-h-[350px]">
         <div class="flex justify-between items-center mb-4">
           <h2 class="text-sm font-bold text-slate-400 tracking-wider flex items-center">
             <svg class="w-4 h-4 mr-1.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
             候選清單 (<span id="candidate-count">0</span>)
           </h2>
-          <button onclick="clearAllCandidates()" class="text-xs text-rose-400 hover:text-rose-300 font-medium transition">
-            清空全部
-          </button>
+          <div class="flex items-center space-x-3">
+            <button id="toggle-input-mode-btn" onclick="toggleInputMode()" class="text-xs text-blue-400 hover:text-blue-300 font-medium flex items-center transition">
+              <span id="input-mode-text">🔀 批次輸入</span>
+            </button>
+            <button onclick="clearAllCandidates()" class="text-xs text-rose-400 hover:text-rose-300 font-medium transition">
+              清空全部
+            </button>
+          </div>
         </div>
 
-        <!-- 新增輸入框 -->
-        <div class="flex space-x-2 mb-4">
+        <!-- 1. 單一輸入框 -->
+        <div id="single-input-container" class="flex space-x-2 mb-4">
           <input type="text" id="new-candidate-input" placeholder="請輸入項目名稱 (15字內)..." class="flex-grow bg-cyber-900 border border-slate-700/50 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition placeholder:text-slate-600">
           <button onclick="addCandidateFromInput()" class="py-2.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white text-sm font-semibold shadow-md transition">
             新增
           </button>
         </div>
 
+        <!-- 2. 批次輸入框 (預設隱藏) -->
+        <div id="batch-input-container" class="flex flex-col space-y-2 mb-4 hidden">
+          <textarea id="batch-candidate-input" rows="4" placeholder="請在此貼上或輸入多個項目，每行一個項目 (亦支援以半形或全形逗號分隔)..." class="w-full bg-cyber-900 border border-slate-700/50 rounded-xl px-4 py-2.5 text-xs text-slate-100 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition placeholder:text-slate-600 resize-none"></textarea>
+          <div class="flex justify-between items-center">
+            <span class="text-[10px] text-slate-500">※ 每一行文字即自動新增為一個候選項目</span>
+            <button onclick="addCandidatesFromBatch()" class="py-2 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-semibold shadow-md transition">
+              批次新增
+            </button>
+          </div>
+        </div>
+
         <!-- 清單列表容器 -->
-        <div id="candidate-list" class="space-y-2 overflow-y-auto max-h-[220px] flex-grow pr-1">
+        <div id="candidate-list" class="space-y-2 overflow-y-auto max-h-[180px] flex-grow pr-1">
           <!-- 項目會動態生成於此 -->
         </div>
       </div>
 
-      <!-- 歷史紀錄 -->
-      <div class="glass-panel rounded-2xl p-5 shadow-lg">
-        <div class="flex justify-between items-center mb-3">
-          <h2 class="text-sm font-bold text-slate-400 tracking-wider flex items-center">
-            <svg class="w-4 h-4 mr-1.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            旋轉歷史紀錄
-          </h2>
-          <button onclick="clearHistory()" class="text-xs text-slate-500 hover:text-slate-400 transition">
-            清除
-          </button>
+      <!-- 紀錄與排除雙頁籤面板 -->
+      <div class="glass-panel rounded-2xl p-5 shadow-lg flex flex-col h-[230px]">
+        
+        <!-- 頁籤切換頂欄 -->
+        <div class="flex justify-between items-center mb-3 border-b border-white/5 pb-2">
+          <div class="flex space-x-4">
+            <button id="tab-history-btn" onclick="switchTab('history')" class="text-sm font-bold text-slate-100 border-b-2 border-blue-500 pb-1 transition duration-150">
+              旋轉歷史紀錄
+            </button>
+            <button id="tab-excluded-btn" onclick="switchTab('excluded')" class="text-sm font-bold text-slate-400 hover:text-slate-200 pb-1 transition duration-150 flex items-center">
+              已排除成員
+              <span id="excluded-badge" class="ml-1 px-1.5 py-0.2 text-[10px] rounded-full bg-slate-800 text-slate-400 font-mono">0</span>
+            </button>
+          </div>
+          
+          <div>
+            <!-- 歷史紀錄清除按鈕 -->
+            <button id="clear-history-btn" onclick="clearHistory()" class="text-xs text-slate-500 hover:text-slate-400 transition">
+              清除
+            </button>
+            <!-- 排除名單還原按鈕 (預設隱藏) -->
+            <button id="restore-all-btn" onclick="restoreAllExcluded()" class="text-xs text-emerald-400 hover:text-emerald-300 font-medium transition hidden">
+              全部還原
+            </button>
+          </div>
         </div>
-        <div id="history-list" class="space-y-1.5 max-h-[120px] overflow-y-auto pr-1 text-xs">
-          <p class="text-slate-600 text-center py-2">目前尚無旋轉紀錄</p>
+
+        <!-- 頁籤1：歷史紀錄 -->
+        <div id="tab-history-content" class="space-y-1.5 overflow-y-auto flex-grow pr-1 text-xs">
+          <p class="text-slate-600 text-center py-6">目前尚無旋轉紀錄</p>
         </div>
+
+        <!-- 頁籤2：已排除名單 (預設隱藏) -->
+        <div id="tab-excluded-content" class="space-y-1.5 overflow-y-auto flex-grow pr-1 text-xs hidden">
+          <p class="text-slate-600 text-center py-6">目前尚無被排除的成員</p>
+        </div>
+
       </div>
 
     </section>
@@ -212,7 +251,7 @@
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center px-6 gap-2">
       <p>© 2026 LuckySpin Studio. All rights reserved.</p>
       <div class="flex space-x-4">
-        <span>物理碰撞模擬引擎: v2.4.1</span>
+        <span>物理碰撞模擬引擎: v2.5.0</span>
         <span>WebGL 加速: 已啟用</span>
       </div>
     </div>
@@ -342,14 +381,20 @@
   <!-- JS 核心邏輯 -->
   <script>
     // ------------------ 1. 全局狀態與變數 ------------------
-    let candidates = [];
-    let history = [];
+    let candidates = [];      // 轉盤上的有效名單
+    let excludedCandidates = []; // 已抽出被排除的名單
+    let history = [];         // 旋轉歷史紀錄
     
     // 轉盤核心控制
     let currentAngle = 0; 
     let isSpinning = false;
     let spinDuration = 5500; 
     let animationFrameId = null;
+
+    // 輸入模式 (single: 單一, batch: 批次)
+    let currentInputMode = 'single';
+    // 目前顯示頁籤 (history: 歷史, excluded: 排除名單)
+    let activeTab = 'history';
 
     // 音訊 Context 
     let audioCtx = null;
@@ -445,8 +490,17 @@
     function resizeCanvas() {
       const rect = canvas.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
+      
+      // 安全阻斷：防範轉盤在 iframe 加載初期未計算佈局時寬高為 0 的問題
+      let width = rect.width;
+      let height = rect.height;
+      if (width === 0 || height === 0) {
+        width = canvas.clientWidth || 400;
+        height = canvas.clientHeight || 400;
+      }
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
       ctx.scale(dpr, dpr);
       drawWheel();
     }
@@ -477,7 +531,7 @@
         ctx.font = 'bold 16px Noto Sans TC';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('請先在右側新增項目', 0, 0);
+        ctx.fillText('請新增項目或還原排除成員', 0, 0);
         ctx.restore();
         return;
       }
@@ -573,7 +627,6 @@
       // 2. 偏向機制計算
       const isRigEnabled = rigSettings.active && rigSettings.targetId !== null;
       
-      // 計算是否套用補償
       let triggerRig = false;
       if (isRigEnabled) {
         if (rigSettings.shiftRequired) {
@@ -610,6 +663,7 @@
       const initialAngle = currentAngle;
       const deltaAngle = stopAngle - (initialAngle % 360);
 
+      // 單次校準則清除狀態
       if (rigSettings.active && rigSettings.mode === 'once' && triggerRig) {
         rigSettings.active = false;
         document.getElementById('rig-active-toggle').checked = false;
@@ -651,12 +705,13 @@
       animationFrameId = requestAnimationFrame(animateSpin);
     }
 
-    // ------------------ 5. 得獎處理與特效 ------------------
+    // ------------------ 5. 得獎處理與排除邏輯 ------------------
     function handleSpinComplete(winner) {
       playWinnerSound();
       updateStatusDisplay(`🎉 恭喜獲獎: ${winner.name}`, "bg-emerald-500");
       setSpinButtonState(true);
 
+      // 1. 寫入歷史紀錄
       const timeStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       history.unshift({
         id: crypto.randomUUID(),
@@ -665,7 +720,67 @@
       });
       updateHistoryUI();
 
+      // 2. 從轉盤名單排除此得獎人
+      excludeCandidate(winner.id);
+
+      // 3. 啟動噴灑彩帶
       toggleConfetti(true);
+    }
+
+    // 排除名單核心邏輯
+    function excludeCandidate(id) {
+      const idx = candidates.findIndex(c => c.id === id);
+      if (idx !== -1) {
+        const item = candidates[idx];
+        // 移入排除名單
+        excludedCandidates.unshift(item);
+        // 從原名單割除
+        candidates.splice(idx, 1);
+        
+        // 如果當前指定目標被排除了，則重置指定設定
+        if (rigSettings.targetId === id) {
+          rigSettings.targetId = null;
+        }
+
+        updateCandidatesUI();
+        updateExcludedUI();
+        drawWheel();
+        syncRigSelect();
+
+        // 動態切換頁籤至已排除清單，讓使用者一目了然
+        switchTab('excluded');
+      }
+    }
+
+    // 還原排除成員放回轉盤
+    function restoreCandidate(id) {
+      const idx = excludedCandidates.findIndex(c => c.id === id);
+      if (idx !== -1) {
+        const item = excludedCandidates[idx];
+        // 移回主名單
+        candidates.push(item);
+        // 自排除移除
+        excludedCandidates.splice(idx, 1);
+
+        updateCandidatesUI();
+        updateExcludedUI();
+        drawWheel();
+        syncRigSelect();
+        showToast(`已還原「${item.name}」至轉盤`);
+      }
+    }
+
+    // 還原所有排除成員
+    function restoreAllExcluded() {
+      if (excludedCandidates.length === 0) return;
+      candidates = [...candidates, ...excludedCandidates];
+      excludedCandidates = [];
+      
+      updateCandidatesUI();
+      updateExcludedUI();
+      drawWheel();
+      syncRigSelect();
+      showToast("已還原所有排除成員");
     }
 
     function updateStatusDisplay(text, bgColorClass) {
@@ -752,7 +867,7 @@
       if (confettiActive) resizeConfettiCanvas();
     });
 
-    // ------------------ 7. 候選人名單與範本管理 ------------------
+    // ------------------ 7. 候選人名單與批次輸入管理 ------------------
     function addCandidate(name, color = null) {
       if (!name || name.trim() === '') return;
       const cleanName = name.trim();
@@ -776,11 +891,15 @@
       syncRigSelect();
     }
 
+    // 一鍵重置主名單與排除名單
     function clearAllCandidates() {
       candidates = [];
+      excludedCandidates = [];
       updateCandidatesUI();
+      updateExcludedUI();
       drawWheel();
       syncRigSelect();
+      showToast("已清空所有成員與排除名單");
     }
 
     function updateCandidatesUI() {
@@ -801,7 +920,7 @@
         div.innerHTML = `
           <div class="flex items-center space-x-2.5">
             <span class="w-3.5 h-3.5 rounded-full border border-white/20" style="background-color: ${c.color}"></span>
-            <span class="text-sm font-medium text-slate-200">${c.name}</span>
+            <span class="text-sm font-medium text-slate-200 text-ellipsis overflow-hidden whitespace-nowrap max-w-[180px]">${c.name}</span>
           </div>
           <button onclick="removeCandidate('${c.id}')" class="text-slate-500 hover:text-rose-400 opacity-0 group-hover:opacity-100 focus:opacity-100 transition duration-150">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
@@ -811,6 +930,28 @@
       });
     }
 
+    // 切換 單一輸入 與 批次輸入 面板
+    function toggleInputMode() {
+      const singleContainer = document.getElementById('single-input-container');
+      const batchContainer = document.getElementById('batch-input-container');
+      const modeText = document.getElementById('input-mode-text');
+
+      if (currentInputMode === 'single') {
+        currentInputMode = 'batch';
+        singleContainer.classList.add('hidden');
+        batchContainer.classList.remove('hidden');
+        modeText.innerText = '✏️ 單一輸入';
+        document.getElementById('batch-candidate-input').focus();
+      } else {
+        currentInputMode = 'single';
+        batchContainer.classList.add('hidden');
+        singleContainer.classList.remove('hidden');
+        modeText.innerText = '🔀 批次輸入';
+        document.getElementById('new-candidate-input').focus();
+      }
+    }
+
+    // 單一輸入新增
     function addCandidateFromInput() {
       const input = document.getElementById('new-candidate-input');
       const val = input.value.trim();
@@ -825,6 +966,35 @@
       }
     }
 
+    // 批次輸入新增
+    function addCandidatesFromBatch() {
+      const textarea = document.getElementById('batch-candidate-input');
+      const rawText = textarea.value;
+      if (!rawText || rawText.trim() === '') {
+        showToast("請輸入欲新增的內容");
+        return;
+      }
+
+      const rawItems = rawText.split(/[\n,，]+/);
+      let count = 0;
+
+      rawItems.forEach(item => {
+        const cleanItem = item.trim();
+        if (cleanItem.length > 0) {
+          addCandidate(cleanItem);
+          count++;
+        }
+      });
+
+      if (count > 0) {
+        showToast(`已批次新增 ${count} 個項目`);
+        textarea.value = '';
+        toggleInputMode();
+      } else {
+        showToast("未解析到有效項目");
+      }
+    }
+
     document.getElementById('new-candidate-input').addEventListener('keypress', (e) => {
       if (e.key === 'Enter') addCandidateFromInput();
     });
@@ -832,7 +1002,7 @@
     const templates = {
       lunch: ['便當', '火鍋', '拉麵', '壽司', '麥當勞', '義大利麵', '滷肉飯', '沙拉輕食'],
       yearEnd: ['🥇 頭獎 - iPhone 17', '🥈 二獎 - iPad Air', '🥉 三獎 - 藍牙耳機', '普獎 - 1000元禮券', '普獎 - 500元禮券', '謝謝參與 (再接再厲)'],
-      truth: ['真心話 - 分享最尷尬的事', '大冒險 - 給暗戀的人發簡訊', '大冒險 - 現場做20個伏地挺身', '真心話 - 說出在場誰最帥/美', '安全過關 (乾一杯)', '豁免權 (下次指定)'],
+      truth: ['真心話 - 分享最尷尬的事', '大冒險 - 給暗戀的人發簡訊', '大冒險 - 現場做20個伏地搶身', '真心話 - 說出在場誰最帥/美', '安全過關 (乾一杯)', '豁免權 (下次指定)'],
       penalty: ['喝下一大杯水', '現場唱歌一首', '蛙跳5下', '講一個爛笑話', '伏地挺身10下', '彈耳朵處罰']
     };
 
@@ -846,12 +1016,39 @@
       }
     }
 
-    // ------------------ 8. 歷史紀錄系統 ------------------
+    // ------------------ 8. 歷史紀錄與排除頁籤管理 ------------------
+    function switchTab(tab) {
+      activeTab = tab;
+      
+      const tabHistoryBtn = document.getElementById('tab-history-btn');
+      const tabExcludedBtn = document.getElementById('tab-excluded-btn');
+      const contentHistory = document.getElementById('tab-history-content');
+      const contentExcluded = document.getElementById('tab-excluded-content');
+      const clearHistoryBtn = document.getElementById('clear-history-btn');
+      const restoreAllBtn = document.getElementById('restore-all-btn');
+
+      if (tab === 'history') {
+        tabHistoryBtn.className = 'text-sm font-bold text-slate-100 border-b-2 border-blue-500 pb-1 transition duration-150';
+        tabExcludedBtn.className = 'text-sm font-bold text-slate-400 hover:text-slate-200 pb-1 transition duration-150 flex items-center';
+        contentHistory.classList.remove('hidden');
+        contentExcluded.classList.add('hidden');
+        clearHistoryBtn.classList.remove('hidden');
+        restoreAllBtn.classList.add('hidden');
+      } else {
+        tabExcludedBtn.className = 'text-sm font-bold text-slate-100 border-b-2 border-blue-500 pb-1 transition duration-150 flex items-center';
+        tabHistoryBtn.className = 'text-sm font-bold text-slate-400 hover:text-slate-200 pb-1 transition duration-150';
+        contentExcluded.classList.remove('hidden');
+        contentHistory.classList.add('hidden');
+        restoreAllBtn.classList.remove('hidden');
+        clearHistoryBtn.classList.add('hidden');
+      }
+    }
+
     function updateHistoryUI() {
-      const container = document.getElementById('history-list');
+      const container = document.getElementById('tab-history-content');
       container.innerHTML = '';
       if (history.length === 0) {
-        container.innerHTML = '<p class="text-slate-600 text-center py-2">目前尚無旋轉紀錄</p>';
+        container.innerHTML = '<p class="text-slate-600 text-center py-6">目前尚無旋轉紀錄</p>';
         return;
       }
       history.forEach((h) => {
@@ -868,11 +1065,38 @@
     function clearHistory() {
       history = [];
       updateHistoryUI();
+      showToast("已清除歷史紀錄");
+    }
+
+    function updateExcludedUI() {
+      const container = document.getElementById('tab-excluded-content');
+      const badge = document.getElementById('excluded-badge');
+      
+      badge.innerText = excludedCandidates.length;
+      container.innerHTML = '';
+
+      if (excludedCandidates.length === 0) {
+        container.innerHTML = '<p class="text-slate-600 text-center py-6">目前尚無被排除的成員</p>';
+        return;
+      }
+
+      excludedCandidates.forEach((c) => {
+        const div = document.createElement('div');
+        div.className = 'flex justify-between items-center py-1.5 border-b border-white/5 hover:bg-white/5 px-1 rounded transition';
+        div.innerHTML = `
+          <div class="flex items-center space-x-2">
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${c.color}"></span>
+            <span class="text-slate-300 font-medium text-ellipsis overflow-hidden whitespace-nowrap max-w-[180px]">${c.name}</span>
+          </div>
+          <button onclick="restoreCandidate('${c.id}')" class="text-[10px] text-emerald-400 hover:text-emerald-300 font-semibold transition flex items-center">
+            ↩️ 還原
+          </button>
+        `;
+        container.appendChild(div);
+      });
     }
 
     // ------------------ 9. 物理校準模組 ------------------
-    
-    // 頂部點擊監聽
     document.getElementById('secret-title').addEventListener('click', () => {
       secretClickCount++;
       
@@ -935,7 +1159,6 @@
       });
     }
 
-    // 儲存物理參數設定
     function saveSecretSettings() {
       const active = document.getElementById('rig-active-toggle').checked;
       const targetId = document.getElementById('rig-target-select').value;
@@ -971,7 +1194,13 @@
     // ------------------ 11. 初始化程序 ------------------
     window.onload = function() {
       loadTemplate('lunch');
-      resizeCanvas();
+
+      // 延遲渲染保障：透過定時器與 requestAnimationFrame 確保排版完全運算完成，徹底修復 0px 畫盤的 bug
+      setTimeout(() => {
+        requestAnimationFrame(() => {
+          resizeCanvas();
+        });
+      }, 60);
 
       canvas.addEventListener('click', (e) => {
         spin(false);
