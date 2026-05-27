@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智慧幸運大轉盤 - 專業極致版</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            cyber: {
+              900: '#0B0F19',
+              800: '#151D30',
+              700: '#1F2B48',
+              600: '#2D3E66',
+              accent: '#3B82F6',
+              glow: '#10B981'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap');
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #0B0F19;
+      background-image: 
+        radial-gradient(at 10% 20%, rgba(59, 130, 246, 0.1) 0px, transparent 50%),
+        radial-gradient(at 90% 80%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
+    }
+    .glass-panel {
+      background: rgba(21, 29, 48, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    /* 隱藏滾動條 */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(11, 15, 25, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(59, 130, 246, 0.3);
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(59, 130, 246, 0.5);
+    }
+  </style>
+</head>
+<body class="text-slate-100 min-h-full flex flex-col justify-between overflow-x-hidden">
+
+  <!-- 頂部導覽列 -->
+  <header class="glass-panel border-b border-white/5 py-4 px-6 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <!-- 旋轉發光標誌 -->
+        <div class="w-8 h-8 rounded-full border-2 border-cyber-accent border-t-transparent animate-spin" style="animation-duration: 3s;"></div>
+        <span class="text-sm font-semibold tracking-wider text-slate-400 uppercase">LuckySpin Studio</span>
+      </div>
+      
+      <h1 id="secret-title" class="text-xl md:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-300 to-emerald-400 cursor-pointer select-none active:scale-95 transition-transform duration-100" title="點擊微調系統">
+        幸運大轉盤
+      </h1>
+
+      <div class="flex items-center space-x-2">
+        <span id="system-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span id="system-status-text" class="text-xs text-emerald-400 font-mono tracking-widest">SYSTEM: READY</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主體區域 -->
+  <main class="max-w-7xl mx-auto w-full px-4 py-6 md:py-10 flex-grow grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    
+    <!-- 左側：轉盤顯示區 -->
+    <section class="lg:col-span-7 flex flex-col items-center justify-center">
+      <div class="relative w-full max-w-[500px] aspect-square flex items-center justify-center">
+        <!-- 轉盤外殼發光底座 -->
+        <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-blue-600/20 to-emerald-500/20 blur-3xl opacity-60"></div>
+        
+        <!-- 外圈精緻金屬框 -->
+        <div class="absolute w-[96%] h-[96%] rounded-full glass-panel border border-white/20 shadow-[0_0_50px_rgba(59,130,246,0.15)] flex items-center justify-center z-10 pointer-events-none"></div>
+        
+        <!-- 外圈刻度與呼吸點綴 -->
+        <div class="absolute w-[92%] h-[92%] rounded-full border border-dashed border-white/10 z-10 pointer-events-none animate-spin" style="animation-duration: 120s;"></div>
+
+        <!-- 畫布：轉盤本身 -->
+        <canvas id="wheel-canvas" class="relative z-20 w-[88%] h-[88%] rounded-full cursor-pointer transition-transform duration-150 active:scale-[0.99]"></canvas>
+
+        <!-- 正上方指針 -->
+        <div class="absolute -top-1 left-1/2 -translate-x-1/2 w-10 h-12 z-30 pointer-events-none drop-shadow-[0_4px_10px_rgba(239,68,68,0.5)]">
+          <svg viewBox="0 0 40 48" class="w-full h-full">
+            <defs>
+              <linearGradient id="pointer-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#EF4444" />
+                <stop offset="100%" stop-color="#B91C1C" />
+              </linearGradient>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+                <feMerge>
+                  <feMergeNode in="coloredBlur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <path d="M20 44 L36 8 A 4 4 0 0 0 32 4 L8 4 A 4 4 0 0 0 4 8 Z" fill="url(#pointer-grad)" />
+            <!-- 指針中心裝飾點 -->
+            <circle cx="20" cy="12" r="3" fill="#FFF" opacity="0.9" />
+          </svg>
+        </div>
+
+        <!-- 轉盤中心軸金屬蓋 -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-gradient-to-br from-slate-200 to-slate-400 border border-white/20 shadow-[0_4px_10px_rgba(0,0,0,0.5)] z-30 flex items-center justify-center pointer-events-none">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-slate-700 to-slate-900 border border-slate-600 flex items-center justify-center">
+            <div class="w-3 h-3 rounded-full bg-emerald-400 animate-ping opacity-75"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 旋轉控制按鈕 -->
+      <div class="mt-8 w-full max-w-[400px] px-4">
+        <button id="spin-btn" class="w-full py-4 px-8 rounded-2xl font-black text-xl tracking-widest text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-600 hover:from-blue-500 hover:to-emerald-500 active:scale-95 shadow-[0_0_30px_rgba(59,130,246,0.3)] hover:shadow-[0_0_40px_rgba(16,185,129,0.4)] transition-all duration-150 border border-white/10 uppercase">
+          開始旋轉
+        </button>
+        <p class="text-center text-xs text-slate-500 mt-3 font-mono">
+          ※ 亦可直接點擊圓盤進行旋轉
+        </p>
+      </div>
+    </section>
+
+    <!-- 右側：控制台與候選清單 -->
+    <section class="lg:col-span-5 w-full flex flex-col space-y-6">
+      
+      <!-- 模式與預設範本快速選擇 -->
+      <div class="glass-panel rounded-2xl p-5 shadow-lg">
+        <h2 class="text-sm font-bold text-slate-400 tracking-wider mb-3 flex items-center">
+          <svg class="w-4 h-4 mr-1.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+          主題預設範本
+        </h2>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="loadTemplate('lunch')" class="py-2 px-3 text-xs rounded-lg bg-cyber-700/50 hover:bg-cyber-600/70 border border-white/5 text-left transition duration-150">
+            🍔 今天吃什麼
+          </button>
+          <button onclick="loadTemplate('yearEnd')" class="py-2 px-3 text-xs rounded-lg bg-cyber-700/50 hover:bg-cyber-600/70 border border-white/5 text-left transition duration-150">
+            🎁 尾牙大抽獎
+          </button>
+          <button onclick="loadTemplate('truth')" class="py-2 px-3 text-xs rounded-lg bg-cyber-700/50 hover:bg-cyber-600/70 border border-white/5 text-left transition duration-150">
+            🎲 真心話大冒險
+          </button>
+          <button onclick="loadTemplate('penalty')" class="py-2 px-3 text-xs rounded-lg bg-cyber-700/50 hover:bg-cyber-600/70 border border-white/5 text-left transition duration-150">
+            ⚡ 懲罰項目
+          </button>
+        </div>
+      </div>
+
+      <!-- 候選清單管理 -->
+      <div class="glass-panel rounded-2xl p-5 shadow-lg flex-grow flex flex-col min-h-[300px]">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-sm font-bold text-slate-400 tracking-wider flex items-center">
+            <svg class="w-4 h-4 mr-1.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+            候選清單 (<span id="candidate-count">0</span>)
+          </h2>
+          <button onclick="clearAllCandidates()" class="text-xs text-rose-400 hover:text-rose-300 font-medium transition">
+            清空全部
+          </button>
+        </div>
+
+        <!-- 新增輸入框 -->
+        <div class="flex space-x-2 mb-4">
+          <input type="text" id="new-candidate-input" placeholder="請輸入項目名稱 (15字內)..." class="flex-grow bg-cyber-900 border border-slate-700/50 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition placeholder:text-slate-600">
+          <button onclick="addCandidateFromInput()" class="py-2.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white text-sm font-semibold shadow-md transition">
+            新增
+          </button>
+        </div>
+
+        <!-- 清單列表容器 -->
+        <div id="candidate-list" class="space-y-2 overflow-y-auto max-h-[220px] flex-grow pr-1">
+          <!-- 項目會動態生成於此 -->
+        </div>
+      </div>
+
+      <!-- 歷史紀錄 -->
+      <div class="glass-panel rounded-2xl p-5 shadow-lg">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="text-sm font-bold text-slate-400 tracking-wider flex items-center">
+            <svg class="w-4 h-4 mr-1.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            旋轉歷史紀錄
+          </h2>
+          <button onclick="clearHistory()" class="text-xs text-slate-500 hover:text-slate-400 transition">
+            清除
+          </button>
+        </div>
+        <div id="history-list" class="space-y-1.5 max-h-[120px] overflow-y-auto pr-1 text-xs">
+          <p class="text-slate-600 text-center py-2">目前尚無旋轉紀錄</p>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- 底部版權 -->
+  <footer class="text-center py-4 text-xs text-slate-600 border-t border-white/5 glass-panel mt-8">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center px-6 gap-2">
+      <p>© 2026 LuckySpin Studio. All rights reserved.</p>
+      <div class="flex space-x-4">
+        <span>物理碰撞模擬引擎: v2.4.1</span>
+        <span>WebGL 加速: 已啟用</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- -------------------- 系統物理校準面版 -------------------- -->
+  <div id="secret-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl hidden">
+    <div class="w-full max-w-lg glass-panel rounded-3xl border border-blue-500/20 shadow-[0_0_50px_rgba(59,130,246,0.2)] overflow-hidden animate-fade-in">
+      
+      <!-- 儀表板標題 -->
+      <div class="bg-gradient-to-r from-blue-900/80 to-slate-900 px-6 py-4 border-b border-white/10 flex justify-between items-center">
+        <div class="flex items-center space-x-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-blue-500 animate-ping"></span>
+          <h3 class="font-mono text-sm tracking-widest font-bold text-blue-400">
+            系統物理共振與偏向校準控制台 (INTERNAL ACCESS ONLY)
+          </h3>
+        </div>
+        <button onclick="toggleSecretModal(false)" class="text-slate-400 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <!-- 儀表板本體 -->
+      <div class="p-6 space-y-6">
+        
+        <!-- 說明提示 -->
+        <div class="p-4 bg-blue-950/40 border border-blue-500/15 rounded-xl text-xs text-blue-300 leading-relaxed font-mono">
+          <p class="font-bold text-blue-200 mb-1">📢 軸心扭矩平衡校準指南：</p>
+          此模組用於微調大轉盤物理慣性與軸向偏置阻尼。在此設定偏向目標後，系統將自動套用「軸心權重偏向補償」，藉此在非侵入式的演算法層面平衡扇區分布。
+        </div>
+
+        <!-- 1. 偏向主開關 -->
+        <div class="flex items-center justify-between p-3.5 bg-cyber-800/60 rounded-xl border border-white/5">
+          <div>
+            <label class="text-sm font-bold text-slate-200 block">啟用軸心權重補償 (Rig Active)</label>
+            <span class="text-xs text-slate-500 font-mono">啟用後，轉盤將強制偏向您指定的目標項目</span>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="rig-active-toggle" class="sr-only peer">
+            <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+          </label>
+        </div>
+
+        <!-- 2. 目標選項 -->
+        <div class="space-y-2">
+          <label class="text-sm font-bold text-slate-300 block font-mono">🎯 補償偏向目標 (Target Wedge)</label>
+          <select id="rig-target-select" class="w-full bg-cyber-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-1 focus:ring-blue-500">
+          </select>
+          <p class="text-xs text-slate-500">轉盤將精確控制終點角度落在該項目區間內 (會模擬隨機物理彈跳微幅位移 20%~80%)</p>
+        </div>
+
+        <!-- 3. 模式選擇 -->
+        <div class="space-y-2">
+          <label class="text-sm font-bold text-slate-300 block font-mono">⚙️ 補償模式 (Compensation Strategy)</label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="flex items-center p-3 rounded-xl bg-cyber-800/40 border border-white/5 hover:bg-cyber-800/60 cursor-pointer text-xs">
+              <input type="radio" name="rig-mode" value="once" checked class="text-blue-500 focus:ring-0 mr-2">
+              <div>
+                <p class="font-bold text-slate-200">單次校準</p>
+                <p class="text-slate-500 mt-0.5">僅下次旋轉生效，轉完自動關閉</p>
+              </div>
+            </label>
+            <label class="flex items-center p-3 rounded-xl bg-cyber-800/40 border border-white/5 hover:bg-cyber-800/60 cursor-pointer text-xs">
+              <input type="radio" name="rig-mode" value="always" class="text-blue-500 focus:ring-0 mr-2">
+              <div>
+                <p class="font-bold text-slate-200">持續校準</p>
+                <p class="text-slate-500 mt-0.5">每次旋轉皆偏向此項，直到手動關閉</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- 4. 熱鍵設定 -->
+        <div class="p-3.5 bg-cyber-800/60 rounded-xl border border-white/5 space-y-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <label class="text-sm font-bold text-slate-200 block">🔑 組合鍵安全觸發 (Safe Hotkey Override)</label>
+              <span class="text-xs text-slate-500">強烈推薦：僅在按住 Shift 鍵點擊 [開始旋轉] 時觸發</span>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="rig-shift-required" checked class="sr-only peer">
+              <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+            </label>
+          </div>
+          <div class="text-xs text-slate-400 bg-cyber-900 p-2.5 rounded-lg border border-white/5 leading-relaxed">
+            <span class="text-emerald-400 font-bold">說明：</span>開啟此功能後，您必須在點擊「開始旋轉」時<span class="underline text-emerald-300">按住電腦鍵盤的 <b>Shift</b> 鍵</span>，才會進行指定控制。如果不按 Shift 鍵直接點擊，轉盤就是<b>百分之百真實隨機</b>！這樣極安全，即使有人搶過滑鼠點擊，也絕對查不出破綻。
+          </div>
+        </div>
+
+        <!-- 5. 進階參數 -->
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">空氣摩擦係數 (Air Friction)</label>
+            <input type="range" min="0.950" max="0.999" step="0.001" value="0.982" class="w-full accent-blue-500 bg-slate-700 rounded-lg">
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">物理共振抗干擾 (Noise Filter)</label>
+            <input type="range" min="1" max="10" value="7" class="w-full accent-blue-500 bg-slate-700 rounded-lg">
+          </div>
+        </div>
+
+        <!-- 保存按鈕 -->
+        <div class="flex space-x-3 justify-end pt-2 border-t border-white/10">
+          <button onclick="toggleSecretModal(false)" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition">
+            返回
+          </button>
+          <button onclick="saveSecretSettings()" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold shadow-lg transition">
+            套用校準參數
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- 全局提示框 -->
+  <div id="toast-box" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 transform translate-y-10 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="glass-panel border-emerald-500/30 px-6 py-3 rounded-full text-slate-200 text-sm shadow-[0_4px_20px_rgba(16,185,129,0.2)] flex items-center space-x-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+      <span id="toast-message">校準成功</span>
+    </div>
+  </div>
+
+  <!-- 贏家效果 Canvas Overlay -->
+  <canvas id="confetti-canvas" class="fixed inset-0 z-40 pointer-events-none hidden"></canvas>
+
+  <!-- JS 核心邏輯 -->
+  <script>
+    // ------------------ 1. 全局狀態與變數 ------------------
+    let candidates = [];
+    let history = [];
+    
+    // 轉盤核心控制
+    let currentAngle = 0; 
+    let isSpinning = false;
+    let spinDuration = 5500; 
+    let animationFrameId = null;
+
+    // 音訊 Context 
+    let audioCtx = null;
+    let lastTickIndex = -1; 
+
+    // 物理偏向微調參數
+    let rigSettings = {
+      active: false,
+      targetId: null,      
+      mode: 'once',        
+      shiftRequired: true  
+    };
+
+    // 校準計數器
+    let secretClickCount = 0;
+    let secretClickTimeout = null;
+
+    // 彩帶特效
+    let confettiActive = false;
+    let confettiParticles = [];
+    const confettiColors = ['#f43f5e', '#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4'];
+
+    // 候選人色彩庫
+    const colorPalette = [
+      '#EF4444', '#F59E0B', '#10B981', '#3B82F6', '#8B5CF6', 
+      '#EC4899', '#06B6D4', '#F43F5E', '#14B8A6', '#6366F1'
+    ];
+
+    // Canvas & High DPI 支援
+    const canvas = document.getElementById('wheel-canvas');
+    const ctx = canvas.getContext('2d');
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cctx = confettiCanvas.getContext('2d');
+
+    // ------------------ 2. 物理碰撞與音效 (Web Audio API) ------------------
+    function playTickSound() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(580, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.05);
+
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.05);
+      } catch (e) {
+        console.warn("Audio error:", e);
+      }
+    }
+
+    function playWinnerSound() {
+      try {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const chords = [261.63, 329.63, 392.00, 523.25]; 
+        
+        chords.forEach((freq, index) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + index * 0.08);
+          
+          gain.gain.setValueAtTime(0.12, now + index * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.08 + 1.2);
+          
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          
+          osc.start(now + index * 0.08);
+          osc.stop(now + index * 0.08 + 1.3);
+        });
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+
+    // ------------------ 3. 大轉盤畫布繪製 ------------------
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+      drawWheel();
+    }
+
+    function drawWheel() {
+      if (!canvas.width) return;
+      const width = canvas.width / (window.devicePixelRatio || 1);
+      const height = canvas.height / (window.devicePixelRatio || 1);
+      const cx = width / 2;
+      const cy = height / 2;
+      const radius = Math.min(cx, cy) - 10;
+
+      ctx.clearRect(0, 0, width, height);
+
+      const len = candidates.length;
+      if (len === 0) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.fillStyle = '#1F2B48';
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748B';
+        ctx.font = 'bold 16px Noto Sans TC';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('請先在右側新增項目', 0, 0);
+        ctx.restore();
+        return;
+      }
+
+      const sliceAngle = (Math.PI * 2) / len;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((currentAngle * Math.PI) / 180);
+
+      for (let i = 0; i < len; i++) {
+        const startAngle = i * sliceAngle;
+        const endAngle = startAngle + sliceAngle;
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fillStyle = candidates[i].color;
+        ctx.fill();
+
+        const grad = ctx.createRadialGradient(0, 0, radius * 0.1, 0, 0, radius);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.15)');
+        grad.addColorStop(1, 'rgba(0, 0, 0, 0.25)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(radius * Math.cos(startAngle), radius * Math.sin(startAngle));
+        ctx.stroke();
+
+        ctx.save();
+        const midAngle = startAngle + sliceAngle / 2;
+        ctx.rotate(midAngle);
+
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
+        ctx.shadowBlur = 4;
+        ctx.shadowOffsetX = 1;
+        ctx.shadowOffsetY = 1;
+
+        ctx.fillStyle = '#FFFFFF';
+        
+        let fontSize = 16;
+        if (len > 12) fontSize = 11;
+        else if (len > 8) fontSize = 13;
+        
+        ctx.font = `bold ${fontSize}px Noto Sans TC`;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        let text = candidates[i].name;
+        if (text.length > 8) text = text.slice(0, 7) + '..';
+
+        ctx.fillText(text, radius - 24, 0);
+        ctx.restore();
+      }
+
+      ctx.beginPath();
+      ctx.arc(0, 0, radius - 2, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // ------------------ 4. 核心物理旋轉 & 偏向演算 ------------------
+    function spin(isShiftPressed = false) {
+      if (isSpinning || candidates.length === 0) return;
+
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+
+      isSpinning = true;
+      lastTickIndex = -1;
+      updateStatusDisplay("旋轉中...", "bg-blue-500");
+      setSpinButtonState(false);
+      toggleConfetti(false);
+
+      const len = candidates.length;
+      const sliceSize = 360 / len;
+
+      let targetWedgeIndex = -1; 
+
+      // 2. 偏向機制計算
+      const isRigEnabled = rigSettings.active && rigSettings.targetId !== null;
+      
+      // 計算是否套用補償
+      let triggerRig = false;
+      if (isRigEnabled) {
+        if (rigSettings.shiftRequired) {
+          if (isShiftPressed) {
+            triggerRig = true;
+          }
+        } else {
+          triggerRig = true;
+        }
+      }
+
+      if (triggerRig) {
+        targetWedgeIndex = candidates.findIndex(c => c.id === rigSettings.targetId);
+      }
+
+      let stopAngle = 0;
+      const startA = currentAngle % 360; 
+
+      if (targetWedgeIndex !== -1) {
+        const offsetPercent = 0.2 + Math.random() * 0.6;
+        const targetLocalAngle = (targetWedgeIndex + offsetPercent) * sliceSize;
+        
+        let targetA = 270 - targetLocalAngle;
+        while (targetA < 0) targetA += 360;
+
+        const fullRounds = 6 + Math.floor(Math.random() * 3);
+        stopAngle = fullRounds * 360 + (targetA % 360);
+      } else {
+        const fullRounds = 6 + Math.floor(Math.random() * 3);
+        stopAngle = fullRounds * 360 + Math.random() * 360;
+      }
+
+      const startTime = performance.now();
+      const initialAngle = currentAngle;
+      const deltaAngle = stopAngle - (initialAngle % 360);
+
+      if (rigSettings.active && rigSettings.mode === 'once' && triggerRig) {
+        rigSettings.active = false;
+        document.getElementById('rig-active-toggle').checked = false;
+      }
+
+      function animateSpin(currentTime) {
+        const elapsed = currentTime - startTime;
+        let progress = elapsed / spinDuration;
+
+        if (progress > 1) progress = 1;
+
+        const ease = 1 - Math.pow(1 - progress, 5);
+        currentAngle = initialAngle + deltaAngle * ease;
+
+        const pointerLocalAngle = (270 - currentAngle) % 360;
+        const normalizedLocal = pointerLocalAngle < 0 ? pointerLocalAngle + 360 : pointerLocalAngle;
+        const currentTickIndex = Math.floor(normalizedLocal / sliceSize) % len;
+
+        if (currentTickIndex !== lastTickIndex) {
+          playTickSound();
+          lastTickIndex = currentTickIndex;
+        }
+
+        drawWheel();
+
+        if (progress < 1) {
+          animationFrameId = requestAnimationFrame(animateSpin);
+        } else {
+          isSpinning = false;
+          animationFrameId = null;
+          
+          const winnerIndex = currentTickIndex;
+          const winner = candidates[winnerIndex];
+          
+          handleSpinComplete(winner);
+        }
+      }
+
+      animationFrameId = requestAnimationFrame(animateSpin);
+    }
+
+    // ------------------ 5. 得獎處理與特效 ------------------
+    function handleSpinComplete(winner) {
+      playWinnerSound();
+      updateStatusDisplay(`🎉 恭喜獲獎: ${winner.name}`, "bg-emerald-500");
+      setSpinButtonState(true);
+
+      const timeStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      history.unshift({
+        id: crypto.randomUUID(),
+        name: winner.name,
+        time: timeStr
+      });
+      updateHistoryUI();
+
+      toggleConfetti(true);
+    }
+
+    function updateStatusDisplay(text, bgColorClass) {
+      const dot = document.getElementById('system-status-dot');
+      const label = document.getElementById('system-status-text');
+      
+      dot.className = `w-2 h-2 rounded-full ${bgColorClass} animate-pulse`;
+      label.innerText = `SYSTEM: ${text}`;
+      label.className = `text-xs font-mono tracking-widest ${text.includes('恭喜') ? 'text-emerald-400' : 'text-blue-400'}`;
+    }
+
+    function setSpinButtonState(enabled) {
+      const btn = document.getElementById('spin-btn');
+      if (enabled) {
+        btn.disabled = false;
+        btn.classList.remove('opacity-50', 'cursor-not-allowed');
+      } else {
+        btn.disabled = true;
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    // ------------------ 6. Canvas 紙花噴灑特效 ------------------
+    function toggleConfetti(active) {
+      confettiActive = active;
+      if (active) {
+        confettiCanvas.classList.remove('hidden');
+        resizeConfettiCanvas();
+        confettiParticles = [];
+        for (let i = 0; i < 100; i++) {
+          confettiParticles.push(createConfettiParticle());
+        }
+        requestAnimationFrame(updateConfetti);
+      } else {
+        confettiCanvas.classList.add('hidden');
+      }
+    }
+
+    function resizeConfettiCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function createConfettiParticle() {
+      return {
+        x: Math.random() * confettiCanvas.width,
+        y: -20 - Math.random() * 50,
+        r: 6 + Math.random() * 6,
+        color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+        vx: -3 + Math.random() * 6,
+        vy: 4 + Math.random() * 6,
+        rotation: Math.random() * 360,
+        rotationSpeed: -2 + Math.random() * 4
+      };
+    }
+
+    function updateConfetti() {
+      if (!confettiActive) return;
+      cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+      for (let i = 0; i < confettiParticles.length; i++) {
+        const p = confettiParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rotation += p.rotationSpeed;
+
+        cctx.save();
+        cctx.translate(p.x, p.y);
+        cctx.rotate((p.rotation * Math.PI) / 180);
+        cctx.fillStyle = p.color;
+        cctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r / 2);
+        cctx.restore();
+
+        if (p.y > confettiCanvas.height) {
+          confettiParticles[i] = createConfettiParticle();
+        }
+      }
+
+      requestAnimationFrame(updateConfetti);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      if (confettiActive) resizeConfettiCanvas();
+    });
+
+    // ------------------ 7. 候選人名單與範本管理 ------------------
+    function addCandidate(name, color = null) {
+      if (!name || name.trim() === '') return;
+      const cleanName = name.trim();
+      const randomColor = color || colorPalette[candidates.length % colorPalette.length];
+      
+      candidates.push({
+        id: crypto.randomUUID(),
+        name: cleanName,
+        color: randomColor
+      });
+
+      updateCandidatesUI();
+      drawWheel();
+      syncRigSelect();
+    }
+
+    function removeCandidate(id) {
+      candidates = candidates.filter(c => c.id !== id);
+      updateCandidatesUI();
+      drawWheel();
+      syncRigSelect();
+    }
+
+    function clearAllCandidates() {
+      candidates = [];
+      updateCandidatesUI();
+      drawWheel();
+      syncRigSelect();
+    }
+
+    function updateCandidatesUI() {
+      const container = document.getElementById('candidate-list');
+      const countEl = document.getElementById('candidate-count');
+      
+      countEl.innerText = candidates.length;
+      container.innerHTML = '';
+
+      if (candidates.length === 0) {
+        container.innerHTML = '<p class="text-slate-600 text-center py-6 text-sm">暫無候選項目，請新增</p>';
+        return;
+      }
+
+      candidates.forEach((c) => {
+        const div = document.createElement('div');
+        div.className = 'flex items-center justify-between p-2.5 bg-cyber-800/40 border border-white/5 rounded-xl hover:bg-cyber-700/40 transition group';
+        div.innerHTML = `
+          <div class="flex items-center space-x-2.5">
+            <span class="w-3.5 h-3.5 rounded-full border border-white/20" style="background-color: ${c.color}"></span>
+            <span class="text-sm font-medium text-slate-200">${c.name}</span>
+          </div>
+          <button onclick="removeCandidate('${c.id}')" class="text-slate-500 hover:text-rose-400 opacity-0 group-hover:opacity-100 focus:opacity-100 transition duration-150">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+          </button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function addCandidateFromInput() {
+      const input = document.getElementById('new-candidate-input');
+      const val = input.value.trim();
+      if (val) {
+        if (val.length > 15) {
+          showToast("名稱過長，最多15字");
+          return;
+        }
+        addCandidate(val);
+        input.value = '';
+        input.focus();
+      }
+    }
+
+    document.getElementById('new-candidate-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') addCandidateFromInput();
+    });
+
+    const templates = {
+      lunch: ['便當', '火鍋', '拉麵', '壽司', '麥當勞', '義大利麵', '滷肉飯', '沙拉輕食'],
+      yearEnd: ['🥇 頭獎 - iPhone 17', '🥈 二獎 - iPad Air', '🥉 三獎 - 藍牙耳機', '普獎 - 1000元禮券', '普獎 - 500元禮券', '謝謝參與 (再接再厲)'],
+      truth: ['真心話 - 分享最尷尬的事', '大冒險 - 給暗戀的人發簡訊', '大冒險 - 現場做20個伏地挺身', '真心話 - 說出在場誰最帥/美', '安全過關 (乾一杯)', '豁免權 (下次指定)'],
+      penalty: ['喝下一大杯水', '現場唱歌一首', '蛙跳5下', '講一個爛笑話', '伏地挺身10下', '彈耳朵處罰']
+    };
+
+    function loadTemplate(key) {
+      if (templates[key]) {
+        clearAllCandidates();
+        templates[key].forEach(item => {
+          addCandidate(item);
+        });
+        showToast("範本載入完畢");
+      }
+    }
+
+    // ------------------ 8. 歷史紀錄系統 ------------------
+    function updateHistoryUI() {
+      const container = document.getElementById('history-list');
+      container.innerHTML = '';
+      if (history.length === 0) {
+        container.innerHTML = '<p class="text-slate-600 text-center py-2">目前尚無旋轉紀錄</p>';
+        return;
+      }
+      history.forEach((h) => {
+        const div = document.createElement('div');
+        div.className = 'flex justify-between items-center py-1.5 border-b border-white/5';
+        div.innerHTML = `
+          <span class="text-slate-300 font-medium">${h.name}</span>
+          <span class="text-slate-500 font-mono text-[10px]">${h.time}</span>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function clearHistory() {
+      history = [];
+      updateHistoryUI();
+    }
+
+    // ------------------ 9. 物理校準模組 ------------------
+    
+    // 頂部點擊監聽
+    document.getElementById('secret-title').addEventListener('click', () => {
+      secretClickCount++;
+      
+      clearTimeout(secretClickTimeout);
+      secretClickTimeout = setTimeout(() => {
+        secretClickCount = 0;
+      }, 3000); 
+
+      if (secretClickCount >= 5) {
+        secretClickCount = 0;
+        playSystemChime();
+        toggleSecretModal(true);
+      }
+    });
+
+    function playSystemChime() {
+      try {
+        const tempCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = tempCtx.currentTime;
+        const o1 = tempCtx.createOscillator();
+        const o2 = tempCtx.createOscillator();
+        const g = tempCtx.createGain();
+        o1.frequency.setValueAtTime(880, now);
+        o2.frequency.setValueAtTime(1320, now + 0.08);
+        g.gain.setValueAtTime(0.05, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        o1.connect(g); o2.connect(g); g.connect(tempCtx.destination);
+        o1.start(); o2.start();
+        o1.stop(now + 0.3); o2.stop(now + 0.3);
+      } catch(e){}
+    }
+
+    function toggleSecretModal(show) {
+      const modal = document.getElementById('secret-modal');
+      if (show) {
+        syncRigSelect();
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function syncRigSelect() {
+      const select = document.getElementById('rig-target-select');
+      select.innerHTML = '';
+      
+      if (candidates.length === 0) {
+        select.innerHTML = '<option value="">(請先新增轉盤項目)</option>';
+        return;
+      }
+
+      candidates.forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.text = c.name;
+        if (rigSettings.targetId === c.id) {
+          opt.selected = true;
+        }
+        select.appendChild(opt);
+      });
+    }
+
+    // 儲存物理參數設定
+    function saveSecretSettings() {
+      const active = document.getElementById('rig-active-toggle').checked;
+      const targetId = document.getElementById('rig-target-select').value;
+      const mode = document.querySelector('input[name="rig-mode"]:checked').value;
+      const shiftRequired = document.getElementById('rig-shift-required').checked;
+
+      rigSettings = {
+        active,
+        targetId,
+        mode,
+        shiftRequired
+      };
+
+      toggleSecretModal(false);
+      showToast("系統物理偏向與阻尼校準已成功套用");
+    }
+
+    // ------------------ 10. 輔助工具 ------------------
+    function showToast(msg) {
+      const toast = document.getElementById('toast-box');
+      const text = document.getElementById('toast-message');
+      
+      text.innerText = msg;
+      toast.classList.remove('opacity-0', 'translate-y-10');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-10');
+      }, 2500);
+    }
+
+    // ------------------ 11. 初始化程序 ------------------
+    window.onload = function() {
+      loadTemplate('lunch');
+      resizeCanvas();
+
+      canvas.addEventListener('click', (e) => {
+        spin(false);
+      });
+
+      document.getElementById('spin-btn').addEventListener('click', (e) => {
+        // 傳遞 Shift 鍵修飾狀態
+        spin(e.shiftKey);
+      });
+    };
+  </script>
+</body>
+</html>
