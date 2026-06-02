@@ -32,7 +32,7 @@
       background-image: 
         radial-gradient(at 10% 20%, rgba(59, 130, 246, 0.1) 0px, transparent 50%),
         radial-gradient(at 90% 80%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
-      touch-action: manipulation; /* 優化手機點擊延遲 */
+      touch-action: manipulation;
     }
     .glass-panel {
       background: rgba(21, 29, 48, 0.7);
@@ -44,11 +44,6 @@
     ::-webkit-scrollbar-thumb { background: rgba(59, 130, 246, 0.3); border-radius: 10px; }
     .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    
-    /* 轉盤旋轉動畫補間 */
-    #wheel-canvas {
-      transition: transform 0.1s linear;
-    }
   </style>
 </head>
 <body class="text-slate-100 min-h-full flex flex-col overflow-x-hidden">
@@ -57,9 +52,8 @@
     <div class="max-w-7xl mx-auto flex justify-between items-center">
       <div class="flex items-center space-x-2">
         <div class="w-6 h-6 rounded-full border-2 border-cyber-accent border-t-transparent animate-spin"></div>
-        <span class="text-[10px] font-bold tracking-widest text-slate-500 uppercase">LuckySpin</span>
+        <span class="text-[10px] font-bold tracking-widest text-slate-500 uppercase">LuckySpin Studio</span>
       </div>
-      
       <h1 id="secret-title" class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400 cursor-pointer select-none active:scale-90 transition-transform duration-100">
         Lucky
       </h1>
@@ -69,47 +63,30 @@
 
   <main class="max-w-7xl mx-auto w-full px-4 py-4 md:py-10 flex-grow grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
     
-    <!-- 左側/上方：轉盤核心區 -->
     <section class="lg:col-span-7 flex flex-col items-center">
       <div class="relative w-full max-w-[340px] md:max-w-[480px] aspect-square flex items-center justify-center">
         <div class="absolute inset-0 rounded-full bg-blue-600/10 blur-3xl"></div>
         <div class="absolute w-[98%] h-[98%] rounded-full glass-panel border border-white/10 shadow-2xl z-10 pointer-events-none"></div>
         <canvas id="wheel-canvas" class="relative z-20 w-[90%] h-[90%] rounded-full cursor-pointer"></canvas>
-        
-        <!-- 指針 -->
         <div class="absolute -top-2 left-1/2 -translate-x-1/2 w-8 h-10 z-30 pointer-events-none drop-shadow-xl">
           <svg viewBox="0 0 40 48" class="w-full h-full">
             <path d="M20 44 L36 8 A 4 4 0 0 0 32 4 L8 4 A 4 4 0 0 0 4 8 Z" fill="#EF4444" />
           </svg>
         </div>
-        <!-- 軸心 -->
         <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-slate-800 border-2 border-slate-600 z-30 pointer-events-none shadow-lg"></div>
       </div>
 
-      <!-- 控制按鈕 -->
       <div class="mt-6 w-full max-w-[340px]">
         <button id="spin-btn" class="w-full py-4 px-8 rounded-2xl font-black text-lg tracking-widest text-white bg-gradient-to-r from-blue-600 to-emerald-600 active:scale-95 shadow-xl border border-white/10 transition-all select-none">
           開始旋轉
         </button>
         <p class="text-center text-[10px] text-slate-500 mt-2 font-mono uppercase tracking-tighter">
-          TAP TO SPIN · LONG PRESS FOR CALIBRATION
+          TAP: RANDOM · HOLD: PRESET
         </p>
       </div>
     </section>
 
     <section class="lg:col-span-5 w-full flex flex-col space-y-4">
-      
-      <!-- 快速範本 -->
-      <div class="glass-panel rounded-2xl p-4">
-        <h2 class="text-xs font-bold text-slate-500 tracking-wider mb-3 uppercase">Templates</h2>
-        <div class="flex overflow-x-auto space-x-2 pb-1 no-scrollbar">
-          <button onclick="loadTemplate('lunch')" class="whitespace-nowrap py-2 px-4 text-xs rounded-xl bg-cyber-700/40 border border-white/5 active:bg-blue-600/20">🍔 午餐</button>
-          <button onclick="loadTemplate('yearEnd')" class="whitespace-nowrap py-2 px-4 text-xs rounded-xl bg-cyber-700/40 border border-white/5 active:bg-blue-600/20">🎁 抽獎</button>
-          <button onclick="loadTemplate('penalty')" class="whitespace-nowrap py-2 px-4 text-xs rounded-xl bg-cyber-700/40 border border-white/5 active:bg-blue-600/20">⚡ 懲罰</button>
-        </div>
-      </div>
-
-      <!-- 名單管理 -->
       <div class="glass-panel rounded-2xl p-4 flex flex-col min-h-[300px]">
         <div class="flex justify-between items-center mb-4">
           <h2 class="text-xs font-bold text-slate-400 tracking-wider">名單 (<span id="candidate-count">0</span>)</h2>
@@ -118,26 +95,22 @@
             <button onclick="clearAllCandidates()" class="text-xs text-rose-400 font-bold">清空</button>
           </div>
         </div>
-
         <div id="single-input-container" class="flex space-x-2 mb-4">
-          <input type="text" id="new-candidate-input" placeholder="新增項目..." class="flex-grow bg-cyber-900/50 border border-slate-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+          <input type="text" id="new-candidate-input" placeholder="新增項目..." class="flex-grow bg-cyber-900/50 border border-slate-700 rounded-xl px-4 py-3 text-sm focus:outline-none">
           <button onclick="addCandidateFromInput()" class="px-5 rounded-xl bg-blue-600 font-bold text-sm">＋</button>
         </div>
-
         <div id="batch-input-container" class="flex flex-col space-y-2 mb-4 hidden">
           <textarea id="batch-candidate-input" rows="3" placeholder="每行一個名字..." class="w-full bg-cyber-900/50 border border-slate-700 rounded-xl px-4 py-2 text-xs focus:outline-none"></textarea>
           <button onclick="addCandidatesFromBatch()" class="py-2 rounded-xl bg-indigo-600 text-xs font-bold">批次導入</button>
         </div>
-
         <div id="candidate-list" class="space-y-2 overflow-y-auto max-h-[160px] flex-grow pr-1"></div>
       </div>
 
-      <!-- 紀錄頁籤 -->
       <div class="glass-panel rounded-2xl p-4 h-[220px] flex flex-col">
         <div class="flex space-x-4 mb-3 border-b border-white/5 pb-2">
           <button id="tab-history-btn" onclick="switchTab('history')" class="text-xs font-bold text-slate-100 border-b-2 border-blue-500 pb-1">歷史</button>
           <button id="tab-excluded-btn" onclick="switchTab('excluded')" class="text-xs font-bold text-slate-400">排除 <span id="excluded-badge" class="ml-1 opacity-50">0</span></button>
-          <button onclick="restoreAllExcluded()" id="restore-all-btn" class="text-[10px] text-emerald-400 ml-auto hidden">全部還原</button>
+          <button onclick="restoreAllExcluded()" id="restore-all-btn" class="text-[10px] text-emerald-400 ml-auto hidden">還原全部</button>
         </div>
         <div id="tab-history-content" class="overflow-y-auto flex-grow text-xs space-y-2"></div>
         <div id="tab-excluded-content" class="overflow-y-auto flex-grow text-xs space-y-2 hidden"></div>
@@ -151,38 +124,29 @@
         <h3 class="text-xs font-bold tracking-widest text-blue-400 uppercase">Torque Alignment System</h3>
         <button onclick="toggleSecretModal(false)" class="text-slate-400 p-2">✕</button>
       </div>
-      
       <div class="p-6 space-y-6 overflow-y-auto flex-grow">
         <div class="flex items-center justify-between p-4 bg-white/5 rounded-2xl">
           <div>
-            <label class="text-sm font-bold text-slate-200 block">補償機制 (Rig Active)</label>
-            <span class="text-[10px] text-slate-500">序列為空時將自動失效</span>
+            <label class="text-sm font-bold text-slate-200 block">偏向補償 (Rig Active)</label>
+            <span class="text-[10px] text-slate-500">啟用後長按按鈕將執行序列</span>
           </div>
           <input type="checkbox" id="rig-active-toggle" class="w-6 h-6 rounded-lg accent-blue-600">
         </div>
-
         <div class="space-y-3">
-          <label class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">📋 預設中獎序列</label>
+          <label class="text-[10px] font-bold text-slate-500 uppercase">📋 待中獎序列</label>
           <div class="flex space-x-2">
-            <select id="rig-candidate-select" class="flex-grow bg-cyber-900 border border-slate-700 rounded-xl px-3 py-3 text-sm focus:outline-none"></select>
+            <select id="rig-candidate-select" class="flex-grow bg-cyber-900 border border-slate-700 rounded-xl px-3 py-3 text-sm"></select>
             <button onclick="addToRigQueue()" class="bg-blue-600 px-4 rounded-xl text-xs font-bold">加入</button>
           </div>
-          <div id="rig-queue-display" class="bg-black/40 rounded-2xl min-h-[100px] p-2 space-y-1"></div>
+          <div id="rig-queue-display" class="bg-black/40 rounded-2xl min-h-[100px] p-2 space-y-1 text-xs"></div>
         </div>
-
-        <div class="p-4 bg-amber-500/10 border border-amber-500/20 rounded-2xl">
-          <p class="text-[11px] text-amber-200 leading-relaxed italic">
-            手機操作提示：開啟校準後，在主畫面<strong>「長按」</strong>旋轉按鈕超過 1 秒即可觸發指定順序。短按則維持隨機。
-          </p>
-        </div>
-
-        <button onclick="saveRigSettings()" class="w-full py-4 rounded-2xl bg-blue-600 text-sm font-bold shadow-lg">套用校準</button>
+        <button onclick="saveRigSettings()" class="w-full py-4 rounded-2xl bg-blue-600 text-sm font-bold">套用校準</button>
       </div>
     </div>
   </div>
 
-  <div id="toast-box" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 transform translate-y-10 opacity-0 transition-all pointer-events-none">
-    <div class="glass-panel border-emerald-500/30 px-6 py-2 rounded-full text-slate-200 text-xs shadow-2xl flex items-center space-x-2">
+  <div id="toast-box" class="fixed bottom-10 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-all pointer-events-none">
+    <div class="glass-panel border-emerald-500/30 px-6 py-2 rounded-full text-slate-200 text-xs flex items-center space-x-2">
       <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
       <span id="toast-message"></span>
     </div>
@@ -194,22 +158,25 @@
     let candidates = [];
     let excludedCandidates = [];
     let history = [];
-    let rigQueue = []; 
+    let rigQueue = [];
+    let rigActive = false;
     let currentAngle = 0;
     let isSpinning = false;
     let audioCtx = null;
     let lastTickIndex = -1;
-    let rigActive = false;
 
     const canvas = document.getElementById('wheel-canvas');
     const ctx = canvas.getContext('2d');
     const colorPalette = ['#EF4444', '#F59E0B', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899', '#06B6D4'];
 
     function resizeCanvas() {
-      const size = Math.min(canvas.parentElement.clientWidth * 0.9, 480);
+      const parent = canvas.parentElement;
+      const size = Math.min(parent.clientWidth * 0.9, 480);
       const dpr = window.devicePixelRatio || 1;
       canvas.width = size * dpr;
       canvas.height = size * dpr;
+      canvas.style.width = size + 'px';
+      canvas.style.height = size + 'px';
       ctx.scale(dpr, dpr);
       drawWheel();
     }
@@ -233,20 +200,17 @@
       ctx.rotate((currentAngle * Math.PI) / 180);
 
       candidates.forEach((c, i) => {
-        const start = i * sliceAngle;
-        const end = start + sliceAngle;
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.arc(0, 0, radius, start, end);
+        ctx.arc(0, 0, radius, i * sliceAngle, (i + 1) * sliceAngle);
         ctx.fillStyle = c.color;
         ctx.fill();
-        
         ctx.save();
-        ctx.rotate(start + sliceAngle / 2);
+        ctx.rotate(i * sliceAngle + sliceAngle / 2);
         ctx.fillStyle = '#FFF';
         ctx.font = 'bold 12px Noto Sans TC';
         ctx.textAlign = 'right';
-        ctx.fillText(c.name.slice(0, 6), radius - 15, 4);
+        ctx.fillText(c.name.slice(0, 8), radius - 15, 4);
         ctx.restore();
       });
       ctx.restore();
@@ -254,14 +218,16 @@
 
     function spin(isRigged = false) {
       if (isSpinning || candidates.length === 0) return;
+      
+      // 解鎖音訊
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      isSpinning = true;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
 
+      isSpinning = true;
       const len = candidates.length;
       const sliceSize = 360 / len;
       let targetIndex = -1;
 
-      // 指定邏輯
       if (rigActive && rigQueue.length > 0 && isRigged) {
         const targetName = rigQueue[0];
         targetIndex = candidates.findIndex(c => c.name === targetName);
@@ -269,15 +235,16 @@
 
       const initialAngle = currentAngle % 360;
       let stopAngle = 0;
+      
       if (targetIndex !== -1) {
-        const offset = 0.3 + Math.random() * 0.4;
+        const offset = 0.2 + Math.random() * 0.6;
         let targetA = 270 - (targetIndex + offset) * sliceSize;
         while (targetA < 0) targetA += 360;
-        stopAngle = (8 + Math.floor(Math.random() * 2)) * 360 + targetA;
-        rigQueue.shift(); // 消耗序列
+        stopAngle = (7 + Math.floor(Math.random() * 2)) * 360 + targetA;
+        rigQueue.shift();
         updateRigQueueUI();
       } else {
-        stopAngle = (8 + Math.floor(Math.random() * 2)) * 360 + Math.random() * 360;
+        stopAngle = (7 + Math.floor(Math.random() * 2)) * 360 + Math.random() * 360;
       }
 
       const startTime = performance.now();
@@ -286,8 +253,7 @@
 
       function animate(now) {
         const elapsed = now - startTime;
-        let progress = elapsed / duration;
-        if (progress > 1) progress = 1;
+        let progress = Math.min(elapsed / duration, 1);
         const ease = 1 - Math.pow(1 - progress, 4);
         currentAngle = initialAngle + delta * ease;
         
@@ -304,71 +270,51 @@
       requestAnimationFrame(animate);
     }
 
+    function playTickSound() {
+      if(!audioCtx) return;
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.frequency.setValueAtTime(600, audioCtx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.05);
+      g.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + 0.05);
+    }
+
     function handleWinner(winner) {
-      showToast(`🎉 恭喜「${winner.name}」！`);
+      showToast(`🎉 ${winner.name}`);
       history.unshift({ name: winner.name, time: new Date().toLocaleTimeString() });
       excludedCandidates.unshift(winner);
       candidates = candidates.filter(c => c.id !== winner.id);
-      updateCandidatesUI();
-      updateHistoryUI();
-      updateExcludedUI();
-      drawWheel();
-      playWinnerSound();
+      updateCandidatesUI(); updateHistoryUI(); updateExcludedUI(); drawWheel();
     }
 
-    let pressTimer;
     const spinBtn = document.getElementById('spin-btn');
+    let pressTimer = null;
+    let isLongPress = false;
 
-    spinBtn.addEventListener('touchstart', (e) => {
+    spinBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      isLongPress = false;
       pressTimer = setTimeout(() => {
-        // 長按觸發：指定模式
+        isLongPress = true;
         if (window.navigator.vibrate) window.navigator.vibrate(50);
-        spin(true);
-        clearTimeout(pressTimer);
-        pressTimer = null;
+        spin(true); // 執行指定
       }, 800);
     });
 
-    spinBtn.addEventListener('touchend', (e) => {
+    spinBtn.addEventListener('pointerup', (e) => {
       if (pressTimer) {
         clearTimeout(pressTimer);
-        // 短按觸發：隨機模式
-        spin(false);
+        pressTimer = null;
+        if (!isLongPress) spin(false); // 執行隨機
       }
     });
 
-    function playTickSound() {
-      const osc = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      osc.frequency.setValueAtTime(600, audioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.04);
-      g.gain.setValueAtTime(0.05, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.04);
-      osc.connect(g); g.connect(audioCtx.destination);
-      osc.start(); osc.stop(audioCtx.currentTime + 0.04);
-    }
-
-    function playWinnerSound() {
-      [261, 329, 392, 523].forEach((f, i) => {
-        const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
-        o.frequency.setValueAtTime(f, audioCtx.currentTime + i * 0.1);
-        g.gain.setValueAtTime(0.05, audioCtx.currentTime + i * 0.1);
-        o.connect(g); g.connect(audioCtx.destination);
-        o.start(audioCtx.currentTime + i * 0.1); o.stop(audioCtx.currentTime + 0.5);
-      });
-    }
-
-    function showToast(m) {
-      const t = document.getElementById('toast-box');
-      document.getElementById('toast-message').innerText = m;
-      t.classList.remove('opacity-0', 'translate-y-10');
-      setTimeout(() => t.classList.add('opacity-0', 'translate-y-10'), 2500);
-    }
-
-    // 候選人管理
     function addCandidate(name) {
       candidates.push({ id: crypto.randomUUID(), name, color: colorPalette[candidates.length % colorPalette.length] });
-      updateCandidatesUI(); drawWheel();
+      updateCandidatesUI(); drawWheel(); syncRigSelect();
     }
 
     function updateCandidatesUI() {
@@ -377,25 +323,22 @@
       list.innerHTML = candidates.map(c => `
         <div class="flex items-center justify-between p-3 bg-cyber-800/40 rounded-xl border border-white/5">
           <span class="text-sm">${c.name}</span>
-          <button onclick="removeCandidate('${c.id}')" class="text-slate-500 p-1">✕</button>
+          <button onclick="removeCandidate('${c.id}')" class="text-slate-500">✕</button>
         </div>
       `).join('');
     }
 
-    function removeCandidate(id) { candidates = candidates.filter(c => c.id !== id); updateCandidatesUI(); drawWheel(); }
-
+    function removeCandidate(id) { candidates = candidates.filter(c => c.id !== id); updateCandidatesUI(); drawWheel(); syncRigSelect(); }
     function toggleInputMode() {
       const isBatch = document.getElementById('batch-input-container').classList.toggle('hidden');
       document.getElementById('single-input-container').classList.toggle('hidden');
-      document.getElementById('input-mode-text').innerText = isBatch ? '🔀 批次' : '✏️ 單一';
+      document.getElementById('input-mode-text').innerText = isBatch ? '✏️ 單一' : '🔀 批次';
     }
-
     function addCandidatesFromBatch() {
       const area = document.getElementById('batch-candidate-input');
       area.value.split(/[\n,，]+/).forEach(n => n.trim() && addCandidate(n.trim()));
       area.value = ''; toggleInputMode();
     }
-
     function addCandidateFromInput() {
       const i = document.getElementById('new-candidate-input');
       if (i.value.trim()) { addCandidate(i.value.trim()); i.value = ''; }
@@ -410,46 +353,59 @@
     }
 
     function updateHistoryUI() {
-      document.getElementById('tab-history-content').innerHTML = history.map(h => `<div class="flex justify-between py-1 border-b border-white/5"><span>${h.name}</span><span class="opacity-50">${h.time}</span></div>`).join('');
+      document.getElementById('tab-history-content').innerHTML = history.map(h => `<div class="flex justify-between py-1 border-b border-white/5"><span>${h.name}</span><span class="opacity-40">${h.time}</span></div>`).join('');
     }
-
     function updateExcludedUI() {
       document.getElementById('excluded-badge').innerText = excludedCandidates.length;
-      document.getElementById('tab-excluded-content').innerHTML = excludedCandidates.map(c => `<div class="flex justify-between items-center py-1 border-b border-white/5"><span>${c.name}</span><button onclick="restoreCandidate('${c.id}')" class="text-emerald-400 font-bold">還原</button></div>`).join('');
+      document.getElementById('tab-excluded-content').innerHTML = excludedCandidates.map(c => `
+        <div class="flex justify-between items-center py-1 border-b border-white/5">
+          <span>${c.name}</span>
+          <button onclick="restoreCandidate('${c.id}')" class="text-emerald-400">還原</button>
+        </div>`).join('');
     }
-
     function restoreCandidate(id) {
       const item = excludedCandidates.find(c => c.id === id);
-      if (item) { candidates.push(item); excludedCandidates = excludedCandidates.filter(c => c.id !== id); updateCandidatesUI(); updateExcludedUI(); drawWheel(); }
+      if (item) { candidates.push(item); excludedCandidates = excludedCandidates.filter(c => c.id !== id); updateCandidatesUI(); updateExcludedUI(); drawWheel(); syncRigSelect(); }
     }
+    function restoreAllExcluded() { candidates = [...candidates, ...excludedCandidates]; excludedCandidates = []; updateCandidatesUI(); updateExcludedUI(); drawWheel(); syncRigSelect(); }
 
-    function restoreAllExcluded() { candidates = [...candidates, ...excludedCandidates]; excludedCandidates = []; updateCandidatesUI(); updateExcludedUI(); drawWheel(); }
-
-    // 秘密功能
     let clicks = 0;
     document.getElementById('secret-title').onclick = () => { if (++clicks >= 5) { clicks = 0; toggleSecretModal(true); } };
     function toggleSecretModal(s) {
       document.getElementById('secret-modal').classList.toggle('hidden', !s);
-      if (s) {
-        document.getElementById('rig-candidate-select').innerHTML = candidates.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
-        updateRigQueueUI();
-      }
+      if (s) syncRigSelect();
     }
-    function addToRigQueue() { const n = document.getElementById('rig-candidate-select').value; if(n){ rigQueue.push(n); updateRigQueueUI(); } }
+    function syncRigSelect() {
+      document.getElementById('rig-candidate-select').innerHTML = candidates.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+    }
+    function addToRigQueue() {
+      const n = document.getElementById('rig-candidate-select').value;
+      if(n) { rigQueue.push(n); updateRigQueueUI(); }
+    }
     function removeFromRigQueue(i) { rigQueue.splice(i, 1); updateRigQueueUI(); }
     function updateRigQueueUI() {
-      document.getElementById('rig-queue-display').innerHTML = rigQueue.map((n, i) => `<div class="flex justify-between bg-white/5 p-2 rounded-lg text-xs"><span>${i+1}. ${n}</span><button onclick="removeFromRigQueue(${i})">✕</button></div>`).join('');
+      document.getElementById('rig-queue-display').innerHTML = rigQueue.map((n, i) => `<div class="flex justify-between bg-white/5 p-2 rounded-lg"><span>${i+1}. ${n}</span><button onclick="removeFromRigQueue(${i})">✕</button></div>`).join('');
     }
     function saveRigSettings() { rigActive = document.getElementById('rig-active-toggle').checked; toggleSecretModal(false); showToast("校準成功"); }
 
-    window.onload = () => { loadTemplate('lunch'); setTimeout(resizeCanvas, 200); };
+    function showToast(m) {
+      const t = document.getElementById('toast-box');
+      document.getElementById('toast-message').innerText = m;
+      t.classList.remove('opacity-0'); t.classList.add('opacity-100');
+      setTimeout(() => { t.classList.remove('opacity-100'); t.classList.add('opacity-0'); }, 2000);
+    }
+
+    window.onload = () => {
+      loadTemplate('lunch');
+      setTimeout(resizeCanvas, 100);
+    };
     window.onresize = resizeCanvas;
     function loadTemplate(t) {
       candidates = [];
-      const d = { lunch: ['便當','火鍋','拉麵','壽司','漢堡','沙拉'], yearEnd: ['iPhone','iPad','AirPods','現金','禮券'], penalty: ['唱歌','跳舞','伏地挺身','學貓叫'] };
+      const d = { lunch: ['便當','火鍋','拉麵','壽司','漢堡','沙拉'], yearEnd: ['iPhone','iPad','AirPods','現金','禮券'], penalty: ['唱歌','跳舞','伏地挺身','學貓叫'], truth: ['真心話','大冒險'] };
       d[t].forEach(addCandidate);
     }
-    function clearAllCandidates() { candidates = []; excludedCandidates = []; updateCandidatesUI(); updateExcludedUI(); drawWheel(); }
+    function clearAllCandidates() { candidates = []; excludedCandidates = []; updateCandidatesUI(); updateExcludedUI(); drawWheel(); syncRigSelect(); }
   </script>
 </body>
 </html>
